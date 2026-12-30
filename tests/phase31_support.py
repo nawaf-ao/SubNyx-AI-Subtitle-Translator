@@ -211,6 +211,28 @@ class EstimateGuard:
             yield
 
 
+def _guard_worker_pool(patch):
+    """Give pooled AnyIO workers a short lifetime confined to this guard."""
+    from anyio._backends import _asyncio as backend
+
+    if not hasattr(backend, "WorkerThreadPool"):
+        return None  # Older AnyIO workers belong to individual event loops.
+
+    class GuardPool(backend.WorkerThreadPool):
+        def submit(self, *args, **kwargs):
+            future = super().submit(*args, **kwargs)
+            with self.lock:
+                self.loops.add(future.get_loop())
+            return future
+
+    # The process pool can reuse a pre-existing thread and outlive the guard.
+    # Use normal idle retirement instead of shutdown(), which joins indefinitely.
+    pool = GuardPool(max_idle_time=0.05)
+    pool.loops = set()
+    patch.setattr(backend, "_threadpool", pool)
+    return pool
+
+
 @contextmanager
 def _offline_guard(*, deny_dispatch):
     """Deny network I/O and child processes, even for swallowed errors."""
@@ -222,6 +244,7 @@ def _offline_guard(*, deny_dispatch):
         raise ForbiddenAttempt(label)
 
     with pytest.MonkeyPatch.context() as patch:
+        pool = _guard_worker_pool(patch)
         if deny_dispatch:
             _dispatch_spies(patch, block)
         _process_guard(patch, block)
@@ -229,15 +252,23 @@ def _offline_guard(*, deny_dispatch):
             with ExitStack() as stack:
                 yield EstimateGuard(patch, block, stack)
         finally:
-            # TestClient closes its loop after signalling AnyIO workers to
-            # stop. Their threads can still be unwinding when the client exits.
+            # TestClient must have closed its loops even if a worker retired early.
+            if pool is not None:
+                with pool.lock:
+                    if any(not loop.is_closed() for loop in pool.loops):
+                        attempts.append("thread.unfinished")
             worker_type = getattr(sys.modules.get("anyio._backends._asyncio"), "WorkerThread", None)
             deadline = monotonic() + 2
             for thread in threading.enumerate():
                 if thread in existing or not thread.is_alive():
                     continue
-                finishing = (type(thread) is worker_type and thread.stopping
-                             and thread.loop.is_closed())
+                finishing = False
+                if type(thread) is worker_type:
+                    if pool is None:
+                        finishing = thread.stopping and thread.loop.is_closed()
+                    elif thread.pool is pool:
+                        with pool.lock:
+                            finishing = thread in pool.idle_workers or thread not in pool.workers
                 thread.join(timeout=max(0, deadline - monotonic()))
                 # Unowned workers remain violations even if they exit in join.
                 if not finishing or thread.is_alive():

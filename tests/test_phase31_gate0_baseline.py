@@ -236,7 +236,7 @@ def test_unfinished_thread_detected_before_patches_restore(daemon):
 def test_client_worker_finishing_after_loop_close(monkeypatch, stuck):
     from anyio._backends._asyncio import WorkerThread
 
-    # Hold a real worker after it consumes the shutdown signal. Let the
+    # Hold a real worker after shutdown or idle retirement. Let the
     # guard's join finish it, or simulate exhausting the shared deadline.
     release = threading.Event()
     workers = []
@@ -278,6 +278,28 @@ def test_client_worker_finishing_after_loop_close(monkeypatch, stuck):
             threading.Thread.join(worker, timeout=2)
     assert len(joins) == 1 and 0 < joins[0] <= 2
     assert len(workers) == 1 and not workers[0].is_alive()
+
+
+def test_guard_rejects_open_client_and_restores_pool():
+    from anyio._backends import _asyncio as backend
+
+    original = getattr(backend, "_threadpool", None)
+    workers = []
+    app = FastAPI()
+
+    @app.get("/")
+    def ping():
+        workers.append(threading.current_thread())
+        return "ok"
+
+    with TestClient(app) as client:
+        with pytest.raises(ForbiddenAttempt, match="thread.unfinished"):
+            with estimate_guard():
+                assert client.get("/").json() == "ok"
+                if original is not None:
+                    assert backend._threadpool is not original
+                    assert workers[0].pool is backend._threadpool
+        assert getattr(backend, "_threadpool", None) is original
 
 
 def test_gui_jobs_drained_while_guarded(tmp_path):
