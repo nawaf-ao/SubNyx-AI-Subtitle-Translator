@@ -1,6 +1,8 @@
 <p align="center"><picture><source media="(max-width: 620px)" srcset="assets/nyx/banner-en-mobile.png"><img src="assets/nyx/banner-en.png" width="1400" alt="SubNyx — AI Subtitle Translator"></picture></p>
 
-**[Download SubNyx](https://github.com/nawaf-ao/SubNyx-AI-Subtitle-Translator/releases/latest)** · [Install](#install) · [Features](#features) · [Live Review demo](#live-review) · [How it works](#how-a-subtitle-becomes-a-translation) · [AI agent guide](docs/AGENT_INTEGRATION.md) · [العربية](docs/README.ar.md)
+<p align="center" dir="ltr"><strong>English</strong> · <a href="docs/README.ar.md" lang="ar">العربية</a> · <a href="docs/README.fa.md" lang="fa">فارسی</a> · <a href="docs/README.id.md" lang="id">Bahasa Indonesia</a> · <a href="docs/README.fr.md" lang="fr">Français</a> · <a href="docs/README.vi.md" lang="vi">Tiếng Việt</a> · <a href="docs/README.pt-BR.md" lang="pt-BR">Português do Brasil</a> · <a href="docs/README.da.md" lang="da">Dansk</a> · <a href="docs/README.es.md" lang="es">Español</a> · <a href="docs/README.it.md" lang="it">Italiano</a></p>
+
+**[Download SubNyx](https://github.com/nawaf-ao/SubNyx-AI-Subtitle-Translator/releases/latest)** · [Install](#install) · [Features](#features) · [Live Review demo](#live-review) · [How it works](#how-a-subtitle-becomes-a-translation) · [AI agent guide](docs/AGENT_INTEGRATION.md)
 
 # SubNyx — AI Subtitle Translator
 
@@ -251,25 +253,25 @@ https://github.com/user-attachments/assets/79b333c4-a641-40e0-b898-8b0f406c9610
 
 **Try the Beacon scene yourself.** Open [Beacon.mp4](examples/beacon/Beacon.mp4), choose [Beacon.ar.srt](examples/beacon/Beacon.ar.srt) to edit and [Beacon.en.srt](examples/beacon/Beacon.en.srt) to compare. Edit cue 2 and save a copy. To compare the sign’s position, play the scene with [Beacon.en.ass](examples/beacon/Beacon.en.ass) and then [Beacon.ar.ass](examples/beacon/Beacon.ar.ass).
 
-**Reviewing an episode.** This older screenshot still shows the Nyx branding.
+**Live Review in SubNyx.** This short excerpt pairs the Arabic track with an editable English translation.
 
-![The player at 06:45.750, cue 125 selected in the list, the English original and editable Arabic translation](assets/nyx/live-review.png)
+![Ran on screen with the Arabic line, English translation and current row selected in Live Review](assets/nyx/live-review-en.png)
 
 ## How a subtitle becomes a translation
 
-In *Detective Conan* episode 1223, Ran realizes she left her phone in the room. Follow cue **312** from the English track to the saved Arabic subtitle.
+In *Detective Conan* episode 1223, Ran realizes she left her phone in the room. Follow cue **313** from a saved Arabic subtitle to the English line. **“Oh, no! I left my phone in the room!”**
 
-<p align="center"><picture><source media="(max-width: 620px)" srcset="assets/nyx/cue-timeline-en-mobile.png"><img src="assets/nyx/cue-timeline-en.png" width="1400" alt="Cue 312. Ran says “Oh, no! I left my phone in the room!” The Arabic line “أوه، لا! تركت هاتفي في الغرفة!” keeps the original 3.75 seconds and DCMain style."></picture></p>
+<p align="center"><picture><source media="(max-width: 620px)" srcset="assets/nyx/cue-timeline-en-mobile.png"><img src="assets/nyx/cue-timeline-en.png" width="1400" alt="Cue 313. Ran’s Arabic line becomes “Oh, no! I left my phone in the room!” The event keeps its 3.75 seconds and DCMain style."></picture></p>
 
-The model gets Ran’s line, her speaker label and the ID `312`. SubNyx uses that ID to put the Arabic translation back into the same timed event with its original `DCMain` style. With **Smart** enabled, the request can also include nearby lines. Some cues need protected formatting markers.
+The agent gets Ran’s line, her speaker label and the ID `313`. SubNyx uses that ID to put the English text back in the original timed event with its `DCMain` style. With **Smart** enabled, the request can also include nearby lines. Some cues need protected formatting markers.
 
 <details>
-<summary>See the exact model input for this line</summary>
+<summary>See how the prompt represents this line</summary>
 
-The 0.20.3 prompt builder produced this item locally. The Arabic result in the diagram comes from the earlier episode translation. The request also includes instructions. [Read about prompt content](docs/TRANSLATION_PROMPT.md)
+This is the dialogue item produced by the SubNyx 0.22.0 prompt builder. The full request includes instructions. The example uses an agent-supplied translation and the saved Arabic track as input. [Read about prompt content](docs/TRANSLATION_PROMPT.md)
 
 ```json
-[{"id": "312", "text": "Oh, no! I left my phone in the room!", "speaker": "RAN"}]
+[{"id": "313", "text": "يا للهول! تركت هاتفي في الغرفة!", "speaker": "RAN"}]
 ```
 
 </details>
@@ -277,9 +279,9 @@ The 0.20.3 prompt builder produced this item locally. The Arabic result in the d
 <details>
 <summary><strong>Follow the full workflow and inspect the ASS event</strong></summary>
 
-![SubNyx reads subtitles, separates the dialogue, translates batches, checks replies, rebuilds the file and opens it for review](assets/nyx/workflow-en.svg)
+![SubNyx reads subtitles, separates the dialogue, translates batches, checks replies, rebuilds the file and opens it for review](assets/nyx/workflow-en.png)
 
-![Ran’s line “Oh, no! I left my phone in the room!” becomes “أوه، لا! تركت هاتفي في الغرفة!” at the same time with the same ASS style.](assets/nyx/parse-en.svg)
+![Ran’s Arabic dialogue becomes “Oh, no! I left my phone in the room!” at the same time with the same ASS style.](assets/nyx/parse-en.png)
 
 </details>
 
@@ -289,9 +291,9 @@ The 0.20.3 prompt builder produced this item locally. The Arabic result in the d
 
 Open the ASS file or select the ASS track in your video. SubNyx translates the text and saves an ASS file with the original timing, styles and positions. At **00:42.60** in *Detective Conan* episode 1223, three labels stay on the letter while Ran’s dialogue appears at the bottom.
 
-<p align="center"><picture><source media="(max-width: 620px)" srcset="assets/nyx/sign-comparison-en-mobile.png"><img src="assets/nyx/sign-comparison-en.png" width="1400" alt="The English and Arabic tracks on the same frame. ATTORNEY and محامٍ sit beside the Japanese text. The translated name keeps its angle below the signature."></picture></p>
+<p align="center"><picture><source media="(max-width: 620px)" srcset="assets/nyx/sign-comparison-en-mobile.png"><img src="assets/nyx/sign-comparison-en.png" width="1400" alt="The same frame with Arabic and English subtitle tracks. ATTORNEY ends next to the Japanese text, and the name retains its angle below the signature."></picture></p>
 
-Look at **ATTORNEY** and **محامٍ**. The shorter Arabic word ends at the same point beside the Japanese text. The name below the signature keeps its blue color and tilt. SubNyx preserves each label’s position and style separately from the dialogue.
+Compare **محامٍ** with **ATTORNEY**. Both end at the same point beside the Japanese text. The name below the signature keeps its blue color and tilt. SubNyx preserves each label’s position and style separately from the dialogue.
 
 ### How SubNyx protects subtitle formatting
 
@@ -428,7 +430,7 @@ Start with **Translate → Quality → Balanced** for an episode. If you need a 
 
 **How much should the reviewer read?** Best expands to every eligible cue if SubNyx cannot resolve the source language. **Quality checks → Full review** also selects every eligible cue. With Best you get one enhanced review of that set. With other presets you get a standard review. Both options require an OpenRouter key and can add charges even with a local translator. Choose a reviewer model or leave the field blank for the configured one. Open **Review** to accept or reject suggestions and save a separate copy. Extra review can still miss a change of speaker or a joke.
 
-![English to Arabic with OpenRouter and Balanced selected](assets/nyx/quality-en.png)
+![Arabic to English · OpenRouter · Balanced](assets/nyx/quality-en.png)
 
 ### Batch size, scene boundaries and speed
 
@@ -484,7 +486,7 @@ SubNyx can prepare a temporary playback copy locally when the browser needs one.
 
 ### Follow playback or jump to a line
 
-With **Auto-scroll** on, the list follows the video and keeps the current cue in view. Click either side of a row to jump to that moment and pause. The screenshot shows cue **125** selected at **06:45.750**. Editing, searching or scrolling pauses automatic following so the line stays put. Turn Auto-scroll back on to follow playback again.
+With **Auto-scroll** on, the list follows the video and keeps the current cue in view. Click either side of a row to jump to that moment and pause. Editing, searching or scrolling pauses automatic following so the line stays put. Turn Auto-scroll back on to follow playback again.
 
 ### Apply an edit and save a copy
 
@@ -531,9 +533,11 @@ SubNyx normally writes a UTF-8 subtitle beside the source, using the target lang
 
 ## Choose a translation service
 
-### Can I translate an SRT file into Arabic for free or offline?
+<a name="can-i-translate-an-srt-file-into-arabic-for-free-or-offline"></a>
 
-Open the SRT file, choose **Arabic** as the target language and select a service. Some online AI services charge for usage.
+### Can I translate SRT subtitles into English for free or offline?
+
+Open the SRT file, choose **English** as the target language and select a service. Some online AI services charge for usage.
 
 - **Free** sends dialogue to an online translator without an API key.
 - To **translate offline**, install an Argos package for your language pair or use a model that supports both languages through Ollama or a local server. Download what you need first. Keep reviewers and backups local or turn them off.
@@ -654,7 +658,7 @@ Choose whether the agent manages the job or also translates the dialogue. With a
 
 Give the agent the **[SubNyx operating guide for AI agents](docs/AGENT_INTEGRATION.md)**. It covers the machine CLI, JSON options, all 23 MCP tools, cost and privacy checks, jobs, recovery and how to verify outputs. An agent can operate SubNyx even if a different service translates the dialogue.
 
-> Inspect the subtitle tracks in this folder. Estimate an Arabic translation of the English dialogue. Show which episodes would be skipped, which services could receive text, uncertain charges and planned output files. Stop before sending dialogue or starting a translation.
+> Inspect the subtitle tracks in this folder. Estimate an English translation of the Arabic dialogue. Show which episodes would be skipped, which services could receive text, uncertain charges and planned output files. Stop before sending dialogue or starting a translation.
 
 For a terminal menu run `subnyx`. For machine-readable discovery use `subnyx agent capabilities`. See the [command reference](examples/COMMANDS.md), [agent skill](agent-skills/nyx-translate-subtitles/SKILL.md) and [schemas](nyx_ai_translator/agent/schemas).
 
