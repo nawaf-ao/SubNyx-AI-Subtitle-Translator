@@ -6,8 +6,6 @@
 
 # SubNyx — AI Subtitle Translator
 
-Created and maintained by [@nawaf-ao](https://github.com/nawaf-ao).
-
 **Translate subtitles for movies, series and anime on Windows, macOS and Linux.** SubNyx is free and open source. Start with an SRT, ASS or WebVTT file, a subtitle track inside a video, or a whole season.
 
 Smart context shares nearby dialogue with the translator. Reuse your [cast list and approved terms](#how-do-i-keep-character-names-consistent-across-a-season) across episodes. SubNyx keeps timing, styles and [sign positions](#how-do-i-translate-anime-ass-subtitles-and-keep-signs-in-place) intact. Spot a mistake while watching? [Live Review](#live-review) lets you fix it on the spot. [Online services may charge for translation](#can-i-translate-an-srt-file-into-arabic-for-free-or-offline).
